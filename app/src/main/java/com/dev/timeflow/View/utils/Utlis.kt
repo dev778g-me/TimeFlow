@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dev.timeflow.Managers.service.WidgetPin
@@ -193,16 +194,17 @@ fun createEventWidget(context: Context, eventId: Long) {
 
 private const val EVENT_PIN_REQUEST_BASE = 1_000_000_000
 
-internal fun JoinedBlockShape(
+internal fun joinedBlockShape(
     isFirst: Boolean,
     isLast: Boolean,
     largeRadius: Dp = 16.dp,
     smallRadius: Dp = 4.dp
-): AbsoluteRoundedCornerShape =
-    AbsoluteRoundedCornerShape(
-        topLeft = if (isFirst) largeRadius else smallRadius,
-        topRight = if (isFirst) largeRadius else smallRadius,
-        bottomLeft = if (isLast) largeRadius else smallRadius,
-        bottomRight = if (isLast) largeRadius else smallRadius
+): RoundedCornerShape =
+    RoundedCornerShape(
+        topStart = if (isFirst) largeRadius else smallRadius,
+        topEnd = if (isFirst) largeRadius else smallRadius,
+        bottomStart = if (isLast) largeRadius else smallRadius,
+        bottomEnd = if (isLast) largeRadius else smallRadius
     )
+
 

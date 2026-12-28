@@ -5,8 +5,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateBounds
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -20,6 +23,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,23 +32,21 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.TaskAlt
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.foundation.style.graphicsLayer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -56,12 +58,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -98,15 +102,17 @@ import com.composables.icons.lucide.CalendarRange
 import com.composables.icons.lucide.CalendarX2
 import com.composables.icons.lucide.ListTodo
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Settings
 import com.dev.timeflow.Data.Model.DropdownModel
+import com.dev.timeflow.View.Screens.BackupScreen
 import com.dev.timeflow.View.Screens.CalenderScreen
 import com.dev.timeflow.View.Screens.SettingsScreen
 import com.dev.timeflow.View.Screens.TodayScreen
 import com.dev.timeflow.View.Screens.onBoarding.FeatureScreen
 import com.dev.timeflow.View.Screens.onBoarding.NotificationScreen
 import com.dev.timeflow.View.Screens.onBoarding.WelcomeScreen
-import com.dev.timeflow.View.utils.JoinedBlockShape
+import com.dev.timeflow.View.utils.joinedBlockShape
 import com.dev.timeflow.Viewmodel.TaskAndEventViewModel
 import kotlinx.coroutines.launch
 
@@ -126,13 +132,21 @@ private val appBarExit = fadeOut(animationSpec = tween(100)) + scaleOut(
     )
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalFoundationStyleApi::class
+)
 @Composable
 fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
     val navController = rememberNavController()
     val currentRoute by navController.currentBackStackEntryAsState()
     val destination = currentRoute?.destination?.route
     var showDropDown by rememberSaveable { mutableStateOf(false) }
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+
+    // the add sheet belongs to the calendar screen; close it when we navigate away
+    LaunchedEffect(destination) {
+        if (destination != Routes.CalendarScreen.route) showAddSheet = false
+    }
 
     val showTopBarAndNavigationBar =
         destination == Routes.TimerScreen.route || destination == Routes.CalendarScreen.route
@@ -148,7 +162,22 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
         Routes.CalendarScreen.route -> 1
         else -> -1
     }
-
+    val showAdd = destination == Routes.CalendarScreen.route
+    val addAlpha by animateFloatAsState(
+        targetValue = if (showAdd) 1f else 0f,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "toolbarAddAlpha",
+    )
+    val addScale by animateFloatAsState(
+        targetValue = if (showAdd) 1f else .78f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "toolbarAddScale",
+    )
+    val fabWidth by animateDpAsState(
+        targetValue = if (showAdd) 56.dp else 0.dp,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "toolbarFabWidth",
+    )
 
     val boundAnimationSpec: FiniteAnimationSpec<androidx.compose.ui.geometry.Rect> =
         motionScheme.slowEffectsSpec ()
@@ -269,7 +298,7 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                                                               horizontal = 4.dp, vertical = 2.dp
                                                           )
                                                           .clip(
-                                                              JoinedBlockShape(
+                                                              joinedBlockShape(
                                                                   largeRadius = 12.dp,
                                                                   isFirst = dropdownItem.indexOf(
                                                                       model
@@ -342,11 +371,14 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                    exit = appBarExit
                ) {
                    LookaheadScope {
-                       Box(
+                       Row (
                            modifier = Modifier
+                               .navigationBarsPadding()
                                .fillMaxWidth()
                                .padding(bottom = 42.dp),
-                           contentAlignment = Alignment.BottomCenter
+
+                           horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                           verticalAlignment = Alignment.CenterVertically
                        ) {
                            HorizontalFloatingToolbar(
                                expanded = true,
@@ -355,12 +387,12 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                                    toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                    toolbarContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                ),
+
                                modifier = Modifier
-                                   .zIndex(1f)
-                               ,
+                                   .zIndex(1f),
                            ) {
-                                bottomNavItems.forEachIndexed { index, item ->
-                                    val selected = selectedIndex == index
+                               bottomNavItems.forEachIndexed { index, item ->
+                                   val selected = selectedIndex == index
 
                                    TooltipBox(
                                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
@@ -376,33 +408,37 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                                        ToggleButton(
                                            checked = selected,
                                            onCheckedChange = {
-                                                navController.navigate(item.route.route) {
-                                                    popUpTo(navController.graph.findStartDestination().id) {
+                                               navController.navigate(item.route.route) {
+                                                   popUpTo(navController.graph.findStartDestination().id) {
                                                        saveState = true
                                                    }
                                                    launchSingleTop = true
                                                    restoreState = true
                                                }
                                            },
-                                           colors = ToggleButtonDefaults.toggleButtonColors(
+                                           shapes = ToggleButtonShapes(
+                                               shape = CircleShape,
+                                               pressedShape = CircleShape,
+                                               checkedShape = CircleShape
+                                           ),
+                                           colors = ToggleButtonDefaults.colors(
                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                                checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                                checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                            ),
-                                           shapes = ToggleButtonDefaults.shapes(
-                                               CircleShape,
-                                               CircleShape,
-                                               CircleShape
-                                           ),
+//                                           shapes = ToggleButtonDefaults.shape .shapes(
+//                                               CircleShape,
+//                                               CircleShape,
+//                                               CircleShape
+//                                           ),
                                            modifier = Modifier
                                                .height(56.dp)
                                                .animateBounds(
                                                    lookaheadScope = this@LookaheadScope,
                                                    boundsTransform = BoundsTransform { i, o ->
                                                        boundAnimationSpec
-                                                   }
-                                               )
+                                                   })
                                        ) {
                                            Row(
                                                verticalAlignment = Alignment.CenterVertically
@@ -449,8 +485,36 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                                        }
                                    }
                                }
+
+
+
                            }
-                       }}
+
+                           Box(
+                               modifier = Modifier
+                                   .width(fabWidth)
+                                   .size(56.dp)
+                                   .graphicsLayer {
+                                       alpha = addAlpha
+                                       scaleX = addScale
+                                       scaleY = addScale
+                                   },
+                               contentAlignment = Alignment.Center,
+                           ) {
+                               TooltipBox(
+                                   positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                                   tooltip = { PlainTooltip { Text("Add alarm") } },
+                                   state = rememberTooltipState(),
+                               ) {
+                                   FloatingToolbarDefaults.VibrantFloatingActionButton(
+                                       onClick = {  },
+                                   ) {
+                                       Icon(Lucide.Plus, contentDescription = "Add ")
+                                   }
+                               }
+                           }
+                       }
+                   }
                }
            },
 
@@ -510,7 +574,18 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                         route = Routes.SettingsScreen.route
                     ){
                         SettingsScreen(
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onNavigateToBackup = {
+                                navController.navigate(Routes.BackupScreen.route)
+                            }
+                        )
+                    }
+
+                    composable(
+                        route = Routes.BackupScreen.route
+                    ){
+                        BackupScreen(
+                            onNavigation = { navController.popBackStack() }
                         )
                     }
 
