@@ -31,4 +31,8 @@ import kotlinx.coroutines.flow.Flow
     // function to get all the tasks
     @Query("SELECT * FROM TASKS ORDER BY createdAt")
      fun getAllTasks() : Flow<List<Tasks>>
+
+    // delete every task (used by restore with replace)
+    @Query("DELETE FROM Tasks")
+    suspend fun deleteAll()
  }

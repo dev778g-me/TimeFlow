@@ -37,4 +37,8 @@ interface EventDao {
     // function to get an event by the id
     @Query("SELECT * FROM events WHERE id = :id")
     fun getEventById(id: Long): Flow<Events>
+
+    // delete every event (used by restore with replace)
+    @Query("DELETE FROM Events")
+    suspend fun deleteAll()
 }

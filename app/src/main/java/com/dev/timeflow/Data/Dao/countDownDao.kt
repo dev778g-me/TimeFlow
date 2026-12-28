@@ -25,4 +25,8 @@ interface CountdownDao {
 
     @Delete
     suspend fun delete(countdown: CountDown)
+
+    // delete every countdown (used by restore with replace)
+    @Query("DELETE FROM countdown_table")
+    suspend fun deleteAll()
 }

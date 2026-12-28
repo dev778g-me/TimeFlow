@@ -36,4 +36,9 @@ sealed interface Routes {
     data object SettingsScreen : Routes{
         override val route = "settings_screen"
     }
+
+@Serializable
+    data object BackupScreen : Routes{
+        override val route = "backup_screen"
+    }
 }
