@@ -507,7 +507,7 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
                                    state = rememberTooltipState(),
                                ) {
                                    FloatingToolbarDefaults.VibrantFloatingActionButton(
-                                       onClick = {  },
+                                       onClick = { showAddSheet = !showAddSheet },
                                    ) {
                                        Icon(Lucide.Plus, contentDescription = "Add ")
                                    }
@@ -542,7 +542,9 @@ fun NavGraph(modifier: Modifier = Modifier, startDest : String) {
 
                    composable(route = Routes.CalendarScreen.route) {
                        CalenderScreen(
-                           selectedTab = selectedCalendarType
+                           selectedTab = selectedCalendarType,
+                           showAddSheet = showAddSheet,
+                           onAddSheetChange = { showAddSheet = it }
                        )
                    }
 

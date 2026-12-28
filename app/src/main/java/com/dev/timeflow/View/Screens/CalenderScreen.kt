@@ -34,8 +34,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -77,7 +75,6 @@ import com.composables.icons.lucide.Calendar
 import com.composables.icons.lucide.CalendarRange
 import com.composables.icons.lucide.ListTodo
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Plus
 import com.dev.timeflow.Data.Model.CountDown
 import com.dev.timeflow.Data.Model.Events
 import com.dev.timeflow.Data.Model.ImportanceChipModel
@@ -121,7 +118,9 @@ import java.util.Calendar
 @Composable
 fun CalenderScreen(
     modifier: Modifier = Modifier,
-    selectedTab : Int
+    selectedTab : Int,
+    showAddSheet: Boolean = false,
+    onAddSheetChange: (Boolean) -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     val localContext = LocalContext.current
@@ -156,9 +155,6 @@ fun CalenderScreen(
 
     // var to hold the switch state of the bottom sheet
     var switchState by rememberSaveable { mutableStateOf(false) }
-
-    // variable to hold state of the bottom sheet
-    var showBottomSheet by rememberSaveable { mutableStateOf(false) }
 
     // var to hold state of the task name textfield
     var taskName by rememberSaveable { mutableStateOf("") }
@@ -511,10 +507,10 @@ fun CalenderScreen(
             }
         )
     }
-    if (showBottomSheet) {
+    if (showAddSheet) {
         SheetToAddEventAndTask(
             onDismiss = {
-                showBottomSheet = false
+                onAddSheetChange(false)
                 taskName = ""
                 taskDescription = ""
                 switchState = false
@@ -913,15 +909,6 @@ fun CalenderScreen(
 
     Scaffold(
         //contentWindowInsets = WindowInsets(0.dp),
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    showBottomSheet = !showBottomSheet
-                }
-            ) {
-                Icon(imageVector = Lucide.Plus, contentDescription = null)
-            }
-        },
 
         ) { innerPadding ->
         if (showTime) {
