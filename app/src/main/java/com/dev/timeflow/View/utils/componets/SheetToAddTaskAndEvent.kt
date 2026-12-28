@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -219,52 +221,63 @@ fun SheetToAddEventAndTask(
                 }
             )
 
-            Row(
+            val savingInteraction = List(2){
+                remember { MutableInteractionSource() }
+            }
+            ButtonGroup(
+                overflowIndicator = {},
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(
                     ButtonGroupDefaults.ConnectedSpaceBetween
                 )
             ) {
+
                 savingChipList.forEachIndexed { index, type ->
                     val isSelected = index == selectedSavingType
-                    ToggleButton(
-                        modifier = Modifier
-                            .weight(1f)
-                            .semantics { role = Role.RadioButton },
-                        checked = isSelected,
-                        onCheckedChange = {
-                            hapticFeedback.performHapticFeedback(
-                                hapticFeedbackType = HapticFeedbackType.Confirm
-                            )
-                            changeSavingType.invoke(index)
-                        },
-                        shapes = when (index) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            savingChipList.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        },
-                        colors = ToggleButtonDefaults.toggleButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            checkedContainerColor = MaterialTheme.colorScheme.primary,
-                            checkedContentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(ToggleButtonDefaults.IconSize),
-                            imageVector = type.icon,
-                            contentDescription = null
-                        )
-                        Spacer(modifier = Modifier.width(ToggleButtonDefaults.IconSpacing))
-                        Text(
-                            text = type.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    val source = savingInteraction[index]
+                   customItem(buttonGroupContent = {
+                       ToggleButton(
+                           interactionSource = source,
+                           modifier = Modifier
+                               .weight(1f)
+                               .animateWidth(source)
+                               .semantics { role = Role.RadioButton },
+                           checked = isSelected,
+                           onCheckedChange = {
+                               hapticFeedback.performHapticFeedback(
+                                   hapticFeedbackType = HapticFeedbackType.Confirm
+                               )
+                               changeSavingType.invoke(index)
+                           },
+                           shapes = when (index) {
+                               0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                               savingChipList.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                               else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                           },
+                           colors = ToggleButtonDefaults.colors(
+                               containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                               contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                               checkedContainerColor = MaterialTheme.colorScheme.primary,
+                               checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                           )
+                       ) {
+                           Icon(
+                               modifier = Modifier.size(ToggleButtonDefaults.IconSize),
+                               imageVector = type.icon,
+                               contentDescription = null
+                           )
+                           Spacer(modifier = Modifier.width(ToggleButtonDefaults.IconSpacing))
+                           Text(
+                               text = type.title,
+                               style = MaterialTheme.typography.labelLarge,
+                               fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                               maxLines = 1,
+                               overflow = TextOverflow.Ellipsis
+                           )
+                       }
+                   }, menuContent = {})
                 }
+
             }
 
             Column(
@@ -431,8 +444,8 @@ fun SheetToAddEventAndTask(
                                             hapticFeedbackType = HapticFeedbackType.Confirm
                                         )
                                     },
-                                    shapes = ToggleButtonDefaults.shapes(),
-                                    colors = ToggleButtonDefaults.toggleButtonColors(
+                                    //shapes = ToggleButtonDefaults.shapes(),
+                                    colors = ToggleButtonDefaults.colors(
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         contentColor = MaterialTheme.colorScheme.onSurface,
                                         checkedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
