@@ -14,7 +14,11 @@ room3 {
 }
 android {
     namespace = "com.dev.timeflow"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.dev.timeflow"
